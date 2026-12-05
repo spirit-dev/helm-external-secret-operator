@@ -17,11 +17,11 @@ Helm chart deploying the [External Secrets Operator](https://external-secrets.io
     references `.value`; `property` selects the KV field, default `value` — what `vault-put.sh` in gitlab-token-updater writes) and multi-key (`keys` list
     syncing several KV fields of one record into distinct secret keys; ESO exposes provider values in the template body by secretKey, `missingkey=error`).
     `homeassistant-config-git` (ns `homeassistant`, keys `user`+`token`) is the multi-key consumer of the gitlab-token-updater-rotated
-    `gitlab/tokens/homeassistant-config` record; `homeassistant-turingpi-home-assistant-prometheus-token` (ns `homeassistant`, key
-    `token`, KV `homeassistant/prometheus-token` via the `homeassistant` store, manually rotated) backs the wrapper chart's HA ServiceMonitor — the wrapper
-    chart must not render its own copy of that ExternalSecret; `homeassistant-turingpi-home-assistant-secrets` (ns `homeassistant`,
-    keys `SCHLUTER_USERNAME`+`SCHLUTER_PASSWORD`, KV `homeassistant/secrets` via the `homeassistant` store) backs the wrapper chart's HA container env
-    (!env_var in the config repo's configuration.yaml) — also not to be rendered by the wrapper chart.
+    `gitlab/tokens/homeassistant-config` record — the wrapper chart must not render its own copy of that ExternalSecret.
+    The `homeassistant` ClusterSecretStore (Vault `homeassistant` KV mount) stays rendered by this chart and is consumed by the wrapper
+    chart's *own* ExternalSecrets (`homeassistant-turingpi-home-assistant-prometheus-token`, `homeassistant-turingpi-home-assistant-secrets`,
+    both owned by infrastructure/helm/homeassistant since 2026-12-05). The wrapper chart must escape ESO braces (`{{` ) in its
+    templates so Helm passes them through — an unescaped `{{ .value }}` renders as an empty string and empties the target Secrets.
 
 ## Local Contracts
 
